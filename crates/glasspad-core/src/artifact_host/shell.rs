@@ -75,16 +75,19 @@ pub fn render(
 /// table `(slug, title)` — the complete low-authority allowlist the bridge resolves
 /// navigation against (its titles are inserted as **text**). The trusted chrome is
 /// a top bar with a page switcher, previous / next links and a theme control;
-/// a single-page space gets only the theme control, in a corner (on phone widths in
-/// a slim strip above the frame, so it never covers content). `groups`, when
+/// a single-page space gets only the theme control, at the right end of a slim strip
+/// above the frame (never floating over the artifact, so it never covers content). `groups`, when
 /// non-empty, groups the switcher's page menu (named groups with ordered members
 /// and one level of nested companions); every group member's slug is still in
 /// `nav` (the allowlist), and its label/title are inserted client-side via
 /// `textContent` only. Empty `groups` → a flat menu in `nav` order. `space_title`
 /// is the manifest's space title, shown before the page name (empty → the
-/// loopback space name, or nothing when hosted). `title` is the current
+/// loopback space name, or a neutral "Untitled space" when hosted). `title` is the current
 /// artifact's resolved display title (empty → `space / slug`); `nonce` matches
 /// the CSP.
+/// The bar's space label for a hosted space published without a title.
+const UNTITLED_HOSTED_SPACE: &str = "Untitled space";
+
 #[allow(clippy::too_many_arguments)]
 pub fn render_with_groups(
     mount: &str,
@@ -152,18 +155,19 @@ pub fn render_with_groups(
     // The space name the top bar shows before the page switcher: the manifest's
     // space title when there is one, else the loopback directory name. A hosted
     // space name is a random capability slug, which reads as noise, so without a
-    // title the hosted bar shows only the page. Producer text, so it reaches the
+    // title the hosted bar shows a neutral label: with no space name at all the page
+    // name would read as if it were the space. Producer text, so it reaches the
     // client as a data literal and is inserted with `textContent`.
     let space_label = if !space_title.is_empty() {
         space_title
     } else if mount.is_empty() {
         space
     } else {
-        ""
+        UNTITLED_HOSTED_SPACE
     };
     let space_label_json = json_for_script(&json!(space_label));
     // A space with one page has nothing to switch between: the bar collapses to a
-    // corner theme control. Decided here as well as in the script so the first
+    // theme-control strip. Decided here as well as in the script so the first
     // paint already has the right layout.
     let body_class = if nav.len() > 1 {
         ""
@@ -321,12 +325,11 @@ pub fn render_with_groups(
     background:var(--gp-shell-surface); color:var(--gp-shell-text); border:1px solid var(--gp-shell-border);
     border-radius:10px; box-shadow:var(--gp-shell-shadow); }}
   #gp-delivery[hidden] {{ display:none; }}
-  body.gp-single .gp-bar {{ position:fixed; top:8px; right:8px; flex:none; height:auto; padding:0; border:0;
-    background:transparent; }}
+  /* Single page: no switcher, only the theme control, at the right end of a slim strip
+     above the frame. A control floating over the frame would cover any full-width
+     artifact's own header or first row, at every width. */
+  body.gp-single .gp-bar {{ flex:0 0 36px; justify-content:flex-end; padding:0 6px; }}
   body.gp-single .gp-switch, body.gp-single .gp-grow, body.gp-single .gp-pn, body.gp-single .gp-div {{ display:none; }}
-  body.gp-single .gp-theme {{ background:var(--gp-shell-surface); box-shadow:var(--gp-shell-shadow); opacity:.72;
-    transition:opacity 120ms ease-out; }}
-  body.gp-single .gp-theme:hover, body.gp-single .gp-theme:focus-within {{ opacity:1; }}
   @media (prefers-reduced-motion:reduce) {{ .gp-menu, .gp-scrim, .gp-chev {{ transition:none; }} }}
   @media (max-width: 600px) {{
     .gp-bar {{ flex-basis:48px; padding:0 4px 0 6px; gap:4px; }}
@@ -342,11 +345,6 @@ pub fn render_with_groups(
     .gp-menu-theme button {{ flex:1; height:40px; border:1px solid var(--gp-shell-border); border-radius:8px; color:var(--gp-shell-muted); }}
     .gp-menu-theme button[aria-pressed="true"] {{ color:var(--gp-shell-text); border-color:var(--gp-shell-strong);
       background:var(--gp-shell-hover); font-weight:600; }}
-    /* Single page on a phone: a floating corner control would sit on the artifact's
-       first heading, so it gets a slim strip of its own above the frame instead. */
-    body.gp-single .gp-bar {{ position:relative; top:auto; right:auto; flex:0 0 36px; justify-content:flex-end;
-      padding:0 6px; border-bottom:1px solid var(--gp-shell-border); background:var(--gp-shell-bg); }}
-    body.gp-single .gp-theme {{ opacity:1; box-shadow:none; background:transparent; }}
   }}
   @media print {{ .gp-bar, .gp-menu, .gp-scrim, #gp-delivery {{ display:none; }} }}
 </style>
@@ -400,7 +398,7 @@ pub fn render_with_groups(
   }}
   var current = SLUG;
   var SPACE_LABEL = {space_label_json};   // producer text, inserted via textContent only; "" → no space name
-  var MULTI = NAV.length > 1;             // one page → corner theme control only (matches the server's body class)
+  var MULTI = NAV.length > 1;             // one page → theme-control strip only (matches the server's body class)
 
   // The current title remains in the document title and iframe's accessible title.
   // The top bar shows it once more inside the page switcher, where it names the
@@ -1246,7 +1244,7 @@ mod tests {
     }
 
     #[test]
-    fn shell_single_page_space_shows_only_a_corner_theme_control() {
+    fn shell_single_page_space_shows_only_a_theme_control_strip() {
         let html = render(
             "",
             "demo",
@@ -1261,14 +1259,13 @@ mod tests {
         // The switcher and previous / next ship hidden and are revealed only for MULTI.
         assert!(html.contains(r#"aria-controls="gp-menu" hidden>"#));
         assert!(html.contains(r#"<div class="gp-pn" id="gp-pn" hidden>"#));
-        assert!(html.contains("body.gp-single .gp-bar { position:fixed; top:8px; right:8px;"));
-        // On phone widths the control moves into its own strip above the frame, so it
-        // never floats over the artifact's content.
-        let phone = html.split("@media (max-width: 600px) {").nth(1).unwrap();
-        let phone = &phone[..phone.find("@media print").unwrap()];
-        assert!(phone.contains(
-            "body.gp-single .gp-bar { position:relative; top:auto; right:auto; flex:0 0 36px;"
+        // At every width the control sits in its own strip above the frame, never
+        // floating over the artifact's content.
+        assert!(html.contains(
+            "body.gp-single .gp-bar { flex:0 0 36px; justify-content:flex-end; padding:0 6px; }"
         ));
+        // No floating placement remains anywhere in the shell's CSS.
+        assert!(!html.contains("position:fixed; top:8px; right:8px"));
         // An empty nav table is a single-page layout too.
         let empty = render("", "demo", "index", "", &[], "n", None);
         assert!(empty.contains(r#"</head><body class="gp-single">"#));
@@ -1292,7 +1289,7 @@ mod tests {
         let loopback = render_with_groups("", "reports", "index", "", &nav, &[], "", "n", None);
         assert!(loopback.contains(r#"var SPACE_LABEL = "reports";"#));
         let hosted = render_with_groups("/p", "capslug", "index", "", &nav, &[], "", "n", None);
-        assert!(hosted.contains(r#"var SPACE_LABEL = "";"#));
+        assert!(hosted.contains(r#"var SPACE_LABEL = "Untitled space";"#));
         // A hostile space title is encoded data, inserted with textContent.
         let hostile = render_with_groups(
             "",
