@@ -2,9 +2,11 @@
 created: 2026-11-29
 updated: 2026-11-29
 type: bug
-status: open
+status: fixed
 priority: normal
 lane: unlaned
+closed: 2026-11-29
+closed_by: agent
 ---
 
 # Theme control can cover full-width content at mid widths; unnamed hosted space bar shows only the page name
@@ -28,3 +30,9 @@ Neither has been confirmed against the current build; verify both first.
 - If reproduced: the theme control never covers artifact content at any width, and an unnamed hosted space's
   bar reads sensibly; layout at phone and desktop widths otherwise unchanged.
 - Gate and the repository's security test pass.
+
+## Resolution
+
+### 2026-11-29T19:42:31Z · @agent
+
+Both reproduced against 0.21.1 with headless Chromium at 390/700/850/1280 px. (1) The single-page corner control floated over a full-width artifact header at every width above 600 px, including 1280. Fixed by using the approved phone strip (control at the right end of a slim strip above the frame) at all widths; phone layout unchanged. (2) An unnamed hosted space showed only the page name; the bar and page menu now show 'Untitled space' before the page name. Gate (fmt, clippy, test, full ./test-security.sh) green.
