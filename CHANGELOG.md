@@ -11,9 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 ### Changed
 ### Fixed
+<!-- oss-changelog:unreleased-end -->
+
+## [0.21.2] - 2026-11-29
+
+### Fixed
 - Single-page spaces keep the System / Light / Dark control in a slim strip above the page at every width, so it no longer floats over a full-width page's own header or first row.
 - A hosted space published without a title now shows "Untitled space" before the page name in the bar and page menu, instead of only the page name.
-<!-- oss-changelog:unreleased-end -->
 
 ## [0.21.1] - 2026-11-27
 
