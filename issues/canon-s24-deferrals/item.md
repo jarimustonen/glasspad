@@ -35,11 +35,12 @@ looks like an `<slug> issue` reference.
 
 Both findings were in closed issues, and neither described pending work:
 
+<!-- canon:s24-allow: quotes the misread phrases this issue resolved, not a deferral. -->
 - `hosted-submit-return-broken/item.md:34`: the detector read the heading "Scope of THIS issue: READ-ONLY
   analysis" as a deferral to an issue named "read-only". This was a false positive, fixed by rewording the
   heading to "Scope: read-only analysis".
-- `publish-update-in-place/assessment.md:12`: this row of a historical review table deferred work to "a
-  follow-up issue (pre-existing; ...)". That follow-up was filed as `materialize-space-durability` and is
+- `publish-update-in-place/assessment.md:12`: this row of a historical review table deferred the fsync-divergence
+  work to a follow-up. That follow-up was filed as `materialize-space-durability` and is
   done. The row is annotated `canon:s24-allow` rather than rewritten. The annotation had to go inside the
   row itself: an HTML comment on the line just above the table did not suppress the finding.
 - The quoted findings above are annotated as quoted doctor output.
