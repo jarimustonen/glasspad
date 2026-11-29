@@ -31,7 +31,7 @@ So the gap is behavioral, not missing routes. Candidate causes to investigate:
 2. **Hosted submit rejects the shell POST.** The 403 on submit may indicate the hosted submit path's anti-spoof/CSRF/origin/token gate rejects the trusted-shell POST as actually wired on a published page (vs loopback where it works). Compare the loopback submit gate (`src/server.rs` `loopback_submit`, requires loopback Origin + shell token, no API key) against the hosted submit gate (`src/hosted/submit.rs`) — a mismatch in what the published shell sends vs what hosted expects would silently drop submissions.
 3. **Shell wiring differs hosted vs loopback.** Check `src/artifact_host/shell.rs` `SUBMIT_PATH` — does a hosted-published page get a correct absolute submit path + token, or is it wired for loopback only?
 
-## Scope of THIS issue: READ-ONLY analysis
+## Scope: read-only analysis
 Reproduce the symptom against share.example.com (or a local `host-serve`) with a page carrying a `<form>` + `gp.submit()` button, locate the responsible code (Read/Grep only), and classify: **real bug** (hosted submit path drops/rejects shell POSTs), **expected behaviour** (needs an agent long-poll and there was none), or **cannot tell**. Estimate severity and sketch what a fix would touch. Do NOT change application code — the only write is this issue update. The fix/defer decision is the maintainer's.
 
 ## Related
