@@ -7,7 +7,7 @@ members = ["cargo:."]
 # taskfleet release convention.
 [dist]
 # The preferred dist version to use in CI (Cargo.toml SemVer syntax)
-cargo-dist-version = "0.33.0"
+cargo-dist-version = "0.34.0"
 # CI backends to support
 ci = "github"
 # The installers to generate for each app
@@ -45,7 +45,7 @@ github-attestations = true
 # cargo-dist has no hook before its generated local-artifact installer. Keep the
 # checked-in CI override for the self-hosted macOS installer. Native `dist
 # generate --mode ci --check` refuses to run with this setting. Instead run
-# `python3 scripts/release_workflow.py --check` with pinned dist 0.33.0 and
+# `python3 scripts/release_workflow.py --check` with pinned dist 0.34.0 and
 # `python3 tests/release_workflow.py` to verify generation + isolation.
 allow-dirty = ["ci"]
 
