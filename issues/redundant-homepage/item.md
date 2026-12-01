@@ -2,9 +2,10 @@
 created: 2026-12-01
 updated: 2026-12-01
 type: chore
-status: open
+status: done
 priority: normal
 lane: unlaned
+closed: 2026-12-01
 ---
 
 # Cargo warns redundant_homepage on every build
@@ -23,3 +24,9 @@ and release log.
   (cargo-dist falls back to `repository`; verify), `dist generate --check` passes where the repo uses it, and
   `shipshape audit` does not lose a readiness point.
 - Green gate passes.
+
+## Resolution
+
+### 2026-12-01T06:34:56Z · @issuectl
+
+Removed package homepage (it repeated repository). Cargo 1.100 no longer warns redundant_homepage. dist plan output and the generated Homebrew formula are byte-identical before/after (cargo-dist falls back to repository for the formula homepage); dist generate --check passes; shipshape audit core stays complete with an unchanged gap list. Trade-off: dist generate/plan now prints a WARN suggesting a homepage, though the formula still carries one.

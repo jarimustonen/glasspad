@@ -5,7 +5,6 @@ edition = "2024"
 description = "AI-friendly HTML/Markdown-artifact publisher: hand it markdown, get a URL — config-driven loopback or hosted, each page in a null-origin sandboxed iframe for dashboards, charts, and interactive UIs."
 license = "MIT"
 repository = "https://github.com/jarimustonen/glasspad"
-homepage = "https://github.com/jarimustonen/glasspad"
 readme = "README.md"
 keywords = ["html", "artifact", "sandbox", "dashboard", "cli"]
 categories = ["command-line-utilities", "web-programming", "visualization"]
