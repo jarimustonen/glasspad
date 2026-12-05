@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- oss-changelog:unreleased-end -->
 
+## [0.21.4] - 2026-12-05
+
+### Changed
+- Refresh runtime dependencies, including the Markdown parser and command-line argument parser.
+- Update GitHub Actions checkout to v7 in the contribution and crates.io publishing workflows.
+
 ## [0.21.3] - 2026-12-05
 
 ### Security
