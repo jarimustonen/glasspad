@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- oss-changelog:unreleased-end -->
 
+## [0.21.3] - 2026-12-05
+
+### Security
+- Update `rustls` and `rustls-webpki` to patched releases and upgrade `rand` to the compatible 0.8.6 security release.
+
 ## [0.21.2] - 2026-11-29
 
 ### Fixed
