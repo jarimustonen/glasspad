@@ -28,3 +28,28 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --workspace
+
+  rust-minimum:
+    name: test (minimum Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check and test with the declared minimum Rust version
+        shell: bash
+        run: |
+          version=$(python3 - <<'PY'
+          import re
+          import tomllib
+
+          with open('Cargo.toml', 'rb') as manifest:
+              version = tomllib.load(manifest)['workspace']['package']['rust-version']
+          if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+              raise SystemExit('Expected workspace rust-version to pin a full Rust release')
+          print(version)
+          PY
+          )
+          rustup toolchain install "$version" --profile minimal
+          rustc "+$version" --version
+          cargo "+$version" check --locked --workspace --all-targets
+          cargo "+$version" test --locked --workspace

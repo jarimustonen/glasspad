@@ -235,9 +235,11 @@ count drifts as probes are added, so trust the script's own summary, not a numbe
 written in a document. A leftover `glasspad` serve process from an earlier run causes
 a spurious early death.
 
-The dependency tree (`idna_adapter` → `icu_*`) needs rustc 1.86 or newer. If a plain
-`cargo` fails on a minimum-version error, the machine's default toolchain is pinned
-older; run the gate under `rustup run stable` rather than downgrading dependencies.
+Glasspad requires Rust 1.88.0 or newer to build from source. Contribution CI reads
+`workspace.package.rust-version` from `Cargo.toml` and checks all targets and runs
+the workspace tests with that exact toolchain and the committed `Cargo.lock`. If
+plain `cargo` uses an older toolchain, run the gate under `rustup run stable`
+rather than downgrading dependencies.
 
 `cargo test` can fail `tests/version_cli.rs` with `commit … got: Null` on a local
 incremental build. `build.rs` stamps the git SHA into the binary, and cargo does not

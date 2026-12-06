@@ -49,10 +49,11 @@ brew install jarimustonen/glasspad/glasspad
 [latest GitHub Release](https://github.com/jarimustonen/glasspad/releases/latest)
 (each carries a checksum and build-provenance attestation), or via the release installer script.
 
-**From crates.io** (builds from source):
+**From crates.io** (builds from source; requires Rust 1.88.0 or newer).
+Use `--locked` to build with the release's tested dependency versions:
 
 ```bash
-cargo install glasspad
+cargo install --locked glasspad
 ```
 <!-- shipshape-readme:install-end -->
 

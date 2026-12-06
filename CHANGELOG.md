@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 ### Changed
 ### Fixed
+- Declare and test Rust 1.88.0 as the minimum for source builds, so Cargo rejects older toolchains before compilation.
 <!-- oss-changelog:unreleased-end -->
 
 ## [0.21.4] - 2026-12-05

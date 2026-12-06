@@ -2,6 +2,7 @@
 name = "glasspad"
 version = "0.21.4"
 edition = "2024"
+rust-version.workspace = true
 description = "AI-friendly HTML/Markdown-artifact publisher: hand it markdown, get a URL — config-driven loopback or hosted, each page in a null-origin sandboxed iframe for dashboards, charts, and interactive UIs."
 license = "MIT"
 repository = "https://github.com/jarimustonen/glasspad"
@@ -23,6 +24,9 @@ path = "crates/glasspad-cli/src/main.rs"
 
 [workspace]
 members = ["."]
+
+[workspace.package]
+rust-version = "1.88.0"
 
 [dependencies]
 axum = "0.8"
